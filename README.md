@@ -1,6 +1,6 @@
 # Ownlayer — data intelligence workspace
 
-**A fresh, white-background, Firebase-native foundation for Block Studios.**
+**A premium dark (black, charcoal and lime) Firebase-native foundation for Block Studios.**
 
 This is a working frontend foundation, **not yet a production-ready full AI platform**.
 
@@ -13,7 +13,8 @@ This is a working frontend foundation, **not yet a production-ready full AI plat
 
 ## What is implemented
 
-- White/light professional responsive UI (no dark theme).
+- Dark enterprise design system (black/charcoal surfaces, lime accent, Geist typography), responsive from phone to desktop.
+- **Data Preview** workspace per dataset: spreadsheet grid (sticky headers, typed columns, resizable/hideable columns, sort, filters, search, pagination, row selection, copy cell/row/selection, record detail drawer, full screen), record view, JSON tree with path display, media gallery/viewer for image, audio, video and document references found in records, and CSV/TSV/JSON/JSONL/XML/YAML/Markdown/SQL representations.
 - Firebase email/password login and account creation.
 - Per-user Firestore dataset/source registry and Firebase Storage files.
 - Upload and inspect CSV, TSV, JSON, JSONL and TXT files.

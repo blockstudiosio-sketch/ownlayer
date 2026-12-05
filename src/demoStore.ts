@@ -78,8 +78,41 @@ function ensureSeeded(){
  write('sources',[{id:'sample-source',name:'Built-in sample library',provider:'other',locator:'Curated demonstration files; no external synchronization',createdAt:now,status:'registered'}]);
  write('seeded',true);
 }
+// Fictitious multimodal sample: locally generated SVG images, labels and nested
+// annotation JSON. Added once to existing demo workspaces without touching user data.
+function multimodalFixture():string{
+ const palette=[['1d2a12','b8e04a'],['221a10','e0a84a'],['141f1c','6fd3a8'],['201414','e06a5a']];
+ const labels=['healthy','leaf_blight','rust','healthy'];
+ const crops=['Maize','Wheat','Tomato','Soybean'];
+ const lines:string[]=[];
+ for(let i=0;i<24;i++){
+  const [bg,fg]=palette[i%4],x=18+(i*11)%44,y=14+(i*7)%32,r=8+(i*5)%12;
+  const image="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='240' viewBox='0 0 80 60'%3E%3Crect width='80' height='60' fill='%23"+bg+"'/%3E%3Ccircle cx='"+x+"' cy='"+y+"' r='"+r+"' fill='%23"+fg+"'/%3E%3C/svg%3E";
+  lines.push(JSON.stringify({
+   sample_id:'IMG-'+String(1001+i),image,crop:crops[i%4],label:labels[(i+Math.floor(i/4))%4],
+   annotations:{bbox:[x-r,y-r,r*2,r*2],confidence:Number((0.71+(i*7%27)/100).toFixed(2)),reviewer:i%3?'auto':'agronomist'},
+   field_note:'Fictitious sample '+(i+1)+': '+(i%2?'lesions observed on lower leaves after irrigation cycle.':'uniform canopy colour, no visible lesions in captured frame.'),
+   captured_on:fixtureDate(i)
+  }));
+ }
+ return lines.join('\n')+'\n';
+}
+function ensureMultimodal(){
+ if(read<boolean>('seeded-multimodal',false))return;
+ const id='demo-multimodal',content=multimodalFixture();
+ const preview=parseText(content,'jsonl',false),profile=profileOf(preview);
+ if(!datasets().some(d=>d.id===id)){
+  localStorage.setItem(KEY+'file:'+id,content);
+  const record:DatasetRecord={id,name:'Crop_Leaf_Images.jsonl',source:'Sample dataset · not customer data',format:'jsonl',
+   size:new Blob([content]).size,rows:preview.rows.length,columns:preview.columns,createdAt:Date.now()-3*86400000,
+   storagePath:'localdemo:'+id,status:profile.issues.length?'needs-review':'ready',profile,
+   sample:{...preview,sampled:false,message:'Fictitious multimodal sample: generated images, labels and nested annotations.'}};
+  write('datasets',[...datasets(),record]);
+ }
+ write('seeded-multimodal',true);
+}
 export function demoWatchDatasets(cb:(x:DatasetRecord[])=>void){
- ensureSeeded();datasetsListeners.add(cb);cb(datasets());
+ ensureSeeded();ensureMultimodal();datasetsListeners.add(cb);cb(datasets());
  return ()=>{datasetsListeners.delete(cb);};
 }
 export function demoWatchSources(cb:(x:SourceRecord[])=>void){
